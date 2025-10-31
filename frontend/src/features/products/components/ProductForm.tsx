@@ -24,6 +24,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSuccess }) => {
         register,
         handleSubmit,
         setError,
+        clearErrors,
         reset,
         formState: { errors }
     } = useForm<ProductFormData>({
@@ -46,6 +47,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSuccess }) => {
 
     const onSubmit = async (data: ProductFormData) => {
         dispatch(clearError());
+        clearErrors();
 
         try {
             if (product) {
@@ -56,6 +58,12 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSuccess }) => {
             onSuccess();
         } catch (error) {
             // Error is handled by Redux and useFormErrors
+        }
+    };
+
+    const handleInputFocus = () => {
+        if (error) {
+            dispatch(clearError());
         }
     };
 
@@ -71,9 +79,10 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSuccess }) => {
                     id="nombre"
                     type="text"
                     placeholder="Nombre del producto"
+                    onFocus={handleInputFocus}
                     className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.nombre
-                            ? 'border-red-500 focus:border-red-500'
-                            : 'border-gray-300 focus:border-indigo-500'
+                        ? 'border-red-500 focus:border-red-500'
+                        : 'border-gray-300 focus:border-indigo-500'
                         }`}
                     {...register('nombre', {
                         required: 'El nombre es requerido',
@@ -96,9 +105,10 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSuccess }) => {
                     id="sku"
                     type="text"
                     placeholder="SKU del producto"
+                    onFocus={handleInputFocus}
                     className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.sku
-                            ? 'border-red-500 focus:border-red-500'
-                            : 'border-gray-300 focus:border-indigo-500'
+                        ? 'border-red-500 focus:border-red-500'
+                        : 'border-gray-300 focus:border-indigo-500'
                         }`}
                     {...register('sku', {
                         required: 'El SKU es requerido',

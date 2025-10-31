@@ -2,6 +2,12 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { movementsAPI } from '../services/movementsAPI';
 import type { Movement, CreateMovementData, MovementFilters } from '../types/movement';
 
+interface SerializedError {
+  message: string;
+  errors?: any;
+  statusCode?: number;
+}
+
 interface MovementsState {
   movements: Movement[];
   pagination: {
@@ -14,7 +20,7 @@ interface MovementsState {
   } | null;
   isLoading: boolean;
   isExporting: boolean;
-  error: unknown;
+  error: SerializedError | null;
 }
 
 const initialState: MovementsState = {
@@ -30,8 +36,13 @@ export const fetchMovements = createAsyncThunk(
   async ({ page = 1, filters }: { page?: number; filters?: MovementFilters }, { rejectWithValue }) => {
     try {
       return await movementsAPI.getAll(page, filters);
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      const serializedError = {
+        message: error.message || 'Failed to fetch movements',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -41,8 +52,13 @@ export const createMovement = createAsyncThunk(
   async (movementData: CreateMovementData, { rejectWithValue }) => {
     try {
       return await movementsAPI.create(movementData);
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      const serializedError = {
+        message: error.message || 'Failed to create movement',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -67,8 +83,13 @@ export const exportMovements = createAsyncThunk(
       window.URL.revokeObjectURL(url);
       
       return { success: true, message: 'Archivo exportado correctamente' };
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      const serializedError = {
+        message: error.message || 'Failed to export movements',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -102,7 +123,7 @@ const movementsSlice = createSlice({
       })
       .addCase(fetchMovements.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
       })
       .addCase(createMovement.pending, (state) => {
         state.isLoading = true;
@@ -114,7 +135,7 @@ const movementsSlice = createSlice({
       })
       .addCase(createMovement.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
       })
       .addCase(exportMovements.pending, (state) => {
         state.isExporting = true;
@@ -126,7 +147,7 @@ const movementsSlice = createSlice({
       })
       .addCase(exportMovements.rejected, (state, action) => {
         state.isExporting = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
       });
   },
 });

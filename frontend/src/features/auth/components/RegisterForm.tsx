@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAppDispatch, useAppSelector } from '../../../shared/hooks/redux';
 import { registerUser, clearError } from '../store/authSlice';
@@ -12,11 +13,7 @@ interface RegisterFormData {
   confirmPassword: string;
 }
 
-interface RegisterFormProps {
-  onSwitchToLogin: () => void;
-}
-
-const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
+const RegisterForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const { isLoading, error } = useAppSelector((state) => state.auth);
 
@@ -25,6 +22,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
     handleSubmit,
     watch,
     setError,
+    clearErrors,
     formState: { errors }
   } = useForm<RegisterFormData>();
 
@@ -34,6 +32,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
 
   const onSubmit = (data: RegisterFormData) => {
     dispatch(clearError());
+    clearErrors();
     const { confirmPassword, ...registerData } = data;
 
     const apiData = {
@@ -41,6 +40,12 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
       password_confirmation: confirmPassword
     };
     dispatch(registerUser(apiData));
+  };
+
+  const handleInputFocus = () => {
+    if (error) {
+      dispatch(clearError());
+    }
   };
 
   return (
@@ -61,6 +66,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
               id="name"
               type="text"
               placeholder="Tu nombre completo"
+              onFocus={handleInputFocus}
               className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.name
                 ? 'border-red-500 focus:border-red-500'
                 : 'border-gray-300 focus:border-indigo-500'
@@ -86,6 +92,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
               id="email"
               type="email"
               placeholder="tu@email.com"
+              onFocus={handleInputFocus}
               className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.email
                 ? 'border-red-500 focus:border-red-500'
                 : 'border-gray-300 focus:border-indigo-500'
@@ -111,6 +118,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
               id="password"
               type="password"
               placeholder="••••••••"
+              onFocus={handleInputFocus}
               className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.password
                 ? 'border-red-500 focus:border-red-500'
                 : 'border-gray-300 focus:border-indigo-500'
@@ -136,6 +144,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
               id="confirmPassword"
               type="password"
               placeholder="••••••••"
+              onFocus={handleInputFocus}
               className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.confirmPassword
                 ? 'border-red-500 focus:border-red-500'
                 : 'border-gray-300 focus:border-indigo-500'
@@ -164,13 +173,12 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
         </form>
 
         <div className="text-center mt-4">
-          <button
-            type="button"
-            onClick={onSwitchToLogin}
-            className="text-indigo-600 hover:text-indigo-800 text-sm underline cursor-pointer"
+          <Link
+            to="/login"
+            className="text-indigo-600 hover:text-indigo-800 text-sm underline"
           >
             ¿Ya tienes cuenta? Inicia sesión aquí
-          </button>
+          </Link>
         </div>
       </div>
     </div>

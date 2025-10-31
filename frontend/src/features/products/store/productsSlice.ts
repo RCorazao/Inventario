@@ -2,6 +2,12 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { productsAPI } from '../services/productsAPI';
 import type { Product, CreateProductData, UpdateProductData } from '../types/product';
 
+interface SerializedError {
+  message: string;
+  errors?: any;
+  statusCode?: number;
+}
+
 interface ProductsState {
   products: Product[];
   allProducts: Product[];
@@ -23,7 +29,7 @@ interface ProductsState {
   } | null;
   isLoading: boolean;
   isLoadingMore: boolean;
-  error: unknown;
+  error: SerializedError | null;
 }
 
 const initialState: ProductsState = {
@@ -41,8 +47,13 @@ export const fetchProducts = createAsyncThunk(
   async ({ page = 1, perPage }: { page?: number; perPage?: number } = {}, { rejectWithValue }) => {
     try {
       return await productsAPI.getAll(page, perPage);
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      const serializedError = {
+        message: error.message || 'Failed to fetch products',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -52,8 +63,13 @@ export const fetchMoreProducts = createAsyncThunk(
   async ({ page, perPage }: { page: number; perPage?: number }, { rejectWithValue }) => {
     try {
       return await productsAPI.getAll(page, perPage);
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      const serializedError = {
+        message: error.message || 'Failed to fetch more products',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -63,8 +79,13 @@ export const createProduct = createAsyncThunk(
   async (productData: CreateProductData, { rejectWithValue }) => {
     try {
       return await productsAPI.create(productData);
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      const serializedError = {
+        message: error.message || 'Failed to create product',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -74,8 +95,13 @@ export const updateProduct = createAsyncThunk(
   async ({ id, data }: { id: number; data: UpdateProductData }, { rejectWithValue }) => {
     try {
       return await productsAPI.update(id, data);
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      const serializedError = {
+        message: error.message || 'Failed to update product',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -86,8 +112,13 @@ export const deleteProduct = createAsyncThunk(
     try {
       await productsAPI.delete(id);
       return id;
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      const serializedError = {
+        message: error.message || 'Failed to delete product',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -135,7 +166,7 @@ const productsSlice = createSlice({
       })
       .addCase(fetchProducts.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
       })
       .addCase(createProduct.pending, (state) => {
         state.isLoading = true;
@@ -148,7 +179,7 @@ const productsSlice = createSlice({
       })
       .addCase(createProduct.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
       })
       .addCase(updateProduct.pending, (state) => {
         state.isLoading = true;
@@ -164,7 +195,7 @@ const productsSlice = createSlice({
       })
       .addCase(updateProduct.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
       })
       .addCase(deleteProduct.pending, (state) => {
         state.isLoading = true;
@@ -177,7 +208,7 @@ const productsSlice = createSlice({
       })
       .addCase(deleteProduct.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
       })
       .addCase(fetchMoreProducts.pending, (state) => {
         state.isLoadingMore = true;
@@ -198,7 +229,7 @@ const productsSlice = createSlice({
       })
       .addCase(fetchMoreProducts.rejected, (state, action) => {
         state.isLoadingMore = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
       });
   },
 });

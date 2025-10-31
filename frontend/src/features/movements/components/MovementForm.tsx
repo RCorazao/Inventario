@@ -28,6 +28,7 @@ const MovementForm: React.FC<MovementFormProps> = ({ onSuccess }) => {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     reset,
     setValue,
     formState: { errors }
@@ -58,6 +59,7 @@ const MovementForm: React.FC<MovementFormProps> = ({ onSuccess }) => {
 
   const onSubmit = async (data: MovementFormData) => {
     dispatch(clearError());
+    clearErrors();
 
     try {
       const movementData = {
@@ -73,6 +75,12 @@ const MovementForm: React.FC<MovementFormProps> = ({ onSuccess }) => {
       onSuccess();
     } catch (error) {
       // Error is handled by Redux and useFormErrors
+    }
+  };
+
+  const handleInputFocus = () => {
+    if (error) {
+      dispatch(clearError());
     }
   };
 
@@ -94,6 +102,7 @@ const MovementForm: React.FC<MovementFormProps> = ({ onSuccess }) => {
         </label>
         <select
           id="tipo"
+          onFocus={handleInputFocus}
           className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.tipo
             ? 'border-red-500 focus:border-red-500'
             : 'border-gray-300 focus:border-indigo-500'
@@ -146,6 +155,7 @@ const MovementForm: React.FC<MovementFormProps> = ({ onSuccess }) => {
           type="number"
           min="1"
           placeholder="Cantidad"
+          onFocus={handleInputFocus}
           className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.cantidad
             ? 'border-red-500 focus:border-red-500'
             : 'border-gray-300 focus:border-indigo-500'
@@ -171,6 +181,7 @@ const MovementForm: React.FC<MovementFormProps> = ({ onSuccess }) => {
           id="motivo"
           rows={3}
           placeholder="Describe el motivo del movimiento..."
+          onFocus={handleInputFocus}
           className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none resize-none ${errors.motivo
             ? 'border-red-500 focus:border-red-500'
             : 'border-gray-300 focus:border-indigo-500'

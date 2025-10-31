@@ -36,14 +36,20 @@ export const useFormErrors = <T extends Record<string, any>>(
         if (messages && Array.isArray(messages) && messages.length > 0) {
           const formFieldName = mapping[field] || field;
           
-          // Only set field errors for fields that likely exist in the form
-          // Skip generic errors like 'credentials' that don't map to specific form fields
-          const commonFormFields = ['email', 'password', 'name', 'confirmPassword', 'password_confirmation'];
-          if (commonFormFields.includes(formFieldName) || customFieldMapping?.[field]) {
-            setError(formFieldName as Path<T>, {
-              type: 'server',
-              message: messages[0],
-            });
+          // Skip generic errors that don't map to specific form fields
+          // These are typically shown in the general error display instead
+          const genericErrorFields = ['credentials', 'auth', 'general'];
+          if (!genericErrorFields.includes(formFieldName)) {
+            try {
+              setError(formFieldName as Path<T>, {
+                type: 'server',
+                message: messages[0],
+              });
+            } catch (error) {
+              // If the field doesn't exist in the form, silently ignore
+              // This prevents errors when the API returns fields not in the current form
+              console.warn(`Field "${formFieldName}" not found in form, skipping validation error`);
+            }
           }
         }
       });

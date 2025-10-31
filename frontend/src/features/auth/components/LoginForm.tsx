@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAppDispatch, useAppSelector } from '../../../shared/hooks/redux';
 import { loginUser, clearError } from '../store/authSlice';
@@ -10,11 +11,7 @@ interface LoginFormData {
   password: string;
 }
 
-interface LoginFormProps {
-  onSwitchToRegister: () => void;
-}
-
-const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
+const LoginForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const { isLoading, error } = useAppSelector((state) => state.auth);
 
@@ -117,13 +114,12 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
         </form>
 
         <div className="text-center mt-4">
-          <button
-            type="button"
-            onClick={onSwitchToRegister}
-            className="text-indigo-600 hover:text-indigo-800 text-sm underline cursor-pointer"
+          <Link
+            to="/register"
+            className="text-indigo-600 hover:text-indigo-800 text-sm underline"
           >
             ¿No tienes cuenta? Regístrate aquí
-          </button>
+          </Link>
         </div>
       </div>
     </div>
