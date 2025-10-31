@@ -20,7 +20,7 @@ const ProductList: React.FC = () => {
     const [isDeleting, setIsDeleting] = useState(false);
 
     useEffect(() => {
-        dispatch(fetchProducts(currentPage));
+        dispatch(fetchProducts({ page: currentPage }));
     }, [dispatch, currentPage]);
 
     const handleCreate = () => {
@@ -67,7 +67,7 @@ const ProductList: React.FC = () => {
 
     const handleFormSuccess = () => {
         handleModalClose();
-        dispatch(fetchProducts(currentPage));
+        dispatch(fetchProducts({ page: currentPage }));
     };
 
     const handlePageChange = (page: number) => {

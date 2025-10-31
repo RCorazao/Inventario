@@ -2,10 +2,15 @@ import { apiRequest } from '../../../shared/services/api';
 import type { Product, CreateProductData, UpdateProductData, PaginatedProductsResponse } from '../types/product';
 
 export const productsAPI = {
-  getAll: (page: number = 1): Promise<PaginatedProductsResponse> =>
-    apiRequest(`/products?page=${page}`, {
+  getAll: (page: number = 1, perPage?: number): Promise<PaginatedProductsResponse> => {
+    const params = new URLSearchParams({ page: page.toString() });
+    if (perPage) {
+      params.append('per_page', perPage.toString());
+    }
+    return apiRequest(`/products?${params.toString()}`, {
       method: 'GET',
-    }),
+    });
+  },
 
   create: (productData: CreateProductData): Promise<Product> =>
     apiRequest('/products', {

@@ -4,6 +4,15 @@ import type { Product, CreateProductData, UpdateProductData } from '../types/pro
 
 interface ProductsState {
   products: Product[];
+  allProducts: Product[];
+  allProductsPagination: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number;
+    to: number;
+  } | null;
   pagination: {
     current_page: number;
     last_page: number;
@@ -13,21 +22,36 @@ interface ProductsState {
     to: number;
   } | null;
   isLoading: boolean;
+  isLoadingMore: boolean;
   error: unknown;
 }
 
 const initialState: ProductsState = {
   products: [],
+  allProducts: [],
+  allProductsPagination: null,
   pagination: null,
   isLoading: false,
+  isLoadingMore: false,
   error: null,
 };
 
 export const fetchProducts = createAsyncThunk(
   'products/fetchAll',
-  async (page: number = 1, { rejectWithValue }) => {
+  async ({ page = 1, perPage }: { page?: number; perPage?: number } = {}, { rejectWithValue }) => {
     try {
-      return await productsAPI.getAll(page);
+      return await productsAPI.getAll(page, perPage);
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+export const fetchMoreProducts = createAsyncThunk(
+  'products/fetchMore',
+  async ({ page, perPage }: { page: number; perPage?: number }, { rejectWithValue }) => {
+    try {
+      return await productsAPI.getAll(page, perPage);
     } catch (error) {
       return rejectWithValue(error);
     }
@@ -93,6 +117,20 @@ const productsSlice = createSlice({
           from: action.payload.from,
           to: action.payload.to,
         };
+        
+        // If this is the first page with per_page specified, initialize allProducts
+        if (action.meta.arg?.perPage && action.payload.current_page === 1) {
+          state.allProducts = action.payload.data;
+          state.allProductsPagination = {
+            current_page: action.payload.current_page,
+            last_page: action.payload.last_page,
+            per_page: action.payload.per_page,
+            total: action.payload.total,
+            from: action.payload.from,
+            to: action.payload.to,
+          };
+        }
+        
         state.error = null;
       })
       .addCase(fetchProducts.rejected, (state, action) => {
@@ -139,6 +177,27 @@ const productsSlice = createSlice({
       })
       .addCase(deleteProduct.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchMoreProducts.pending, (state) => {
+        state.isLoadingMore = true;
+        state.error = null;
+      })
+      .addCase(fetchMoreProducts.fulfilled, (state, action) => {
+        state.isLoadingMore = false;
+        state.allProducts = [...state.allProducts, ...action.payload.data];
+        state.allProductsPagination = {
+          current_page: action.payload.current_page,
+          last_page: action.payload.last_page,
+          per_page: action.payload.per_page,
+          total: action.payload.total,
+          from: action.payload.from,
+          to: action.payload.to,
+        };
+        state.error = null;
+      })
+      .addCase(fetchMoreProducts.rejected, (state, action) => {
+        state.isLoadingMore = false;
         state.error = action.payload;
       });
   },
