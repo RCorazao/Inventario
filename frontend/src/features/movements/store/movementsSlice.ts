@@ -13,6 +13,7 @@ interface MovementsState {
     to: number;
   } | null;
   isLoading: boolean;
+  isExporting: boolean;
   error: unknown;
 }
 
@@ -20,6 +21,7 @@ const initialState: MovementsState = {
   movements: [],
   pagination: null,
   isLoading: false,
+  isExporting: false,
   error: null,
 };
 
@@ -39,6 +41,17 @@ export const createMovement = createAsyncThunk(
   async (movementData: CreateMovementData, { rejectWithValue }) => {
     try {
       return await movementsAPI.create(movementData);
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  }
+);
+
+export const exportMovements = createAsyncThunk(
+  'movements/export',
+  async (filters: MovementFilters | undefined, { rejectWithValue }) => {
+    try {
+      return await movementsAPI.exportToExcel(filters);
     } catch (error) {
       return rejectWithValue(error);
     }
@@ -86,6 +99,18 @@ const movementsSlice = createSlice({
       })
       .addCase(createMovement.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(exportMovements.pending, (state) => {
+        state.isExporting = true;
+        state.error = null;
+      })
+      .addCase(exportMovements.fulfilled, (state) => {
+        state.isExporting = false;
+        state.error = null;
+      })
+      .addCase(exportMovements.rejected, (state, action) => {
+        state.isExporting = false;
         state.error = action.payload;
       });
   },

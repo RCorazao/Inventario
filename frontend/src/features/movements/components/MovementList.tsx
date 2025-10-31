@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../shared/hooks/redux';
-import { fetchMovements, clearError } from '../store/movementsSlice';
+import { fetchMovements, clearError, exportMovements } from '../store/movementsSlice';
 import Modal from '../../../shared/components/ui/Modal';
 import Pagination from '../../../shared/components/ui/Pagination';
 import MovementForm from './MovementForm';
@@ -9,8 +9,8 @@ import type { Movement, MovementFilters as MovementFiltersType } from '../types/
 
 const MovementList: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { movements, pagination, isLoading } = useAppSelector((state) => state.movements);
-  
+  const { movements, pagination, isLoading, isExporting } = useAppSelector((state) => state.movements);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState<MovementFiltersType>({});
@@ -47,6 +47,31 @@ const MovementList: React.FC = () => {
     setCurrentPage(1);
   };
 
+  const handleExport = async () => {
+    try {
+      const blob = await dispatch(exportMovements(filters)).unwrap();
+
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+
+      // Generate filename with current date
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0];
+      link.download = `movimientos_${dateStr}.xlsx`;
+
+      // Trigger download
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      // Error is handled by Redux
+      console.error('Error exporting movements:', error);
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('es-ES', {
       year: 'numeric',
@@ -75,12 +100,24 @@ const MovementList: React.FC = () => {
           <h2 className="text-xl font-semibold text-gray-800">
             Movimientos ({pagination?.total || 0})
           </h2>
-          <button
-            onClick={handleCreate}
-            className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium transition-colors hover:bg-indigo-700 cursor-pointer"
-          >
-            Nuevo Movimiento
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={handleExport}
+              disabled={isExporting}
+              className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition-colors hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer flex items-center"
+            >
+              {isExporting && (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+              )}
+              {isExporting ? 'Exportando...' : 'Exportar Excel'}
+            </button>
+            <button
+              onClick={handleCreate}
+              className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium transition-colors hover:bg-indigo-700 cursor-pointer"
+            >
+              Nuevo Movimiento
+            </button>
+          </div>
         </div>
 
         <MovementFilters
@@ -117,11 +154,10 @@ const MovementList: React.FC = () => {
                       </div>
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <span className={`px-2 py-1 rounded-full text-sm font-medium ${
-                        movement.tipo === 'entrada' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-red-100 text-red-800'
-                      }`}>
+                      <span className={`px-2 py-1 rounded-full text-sm font-medium ${movement.tipo === 'entrada'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-red-100 text-red-800'
+                        }`}>
                         {movement.tipo === 'entrada' ? 'Entrada' : 'Salida'}
                       </span>
                     </td>
