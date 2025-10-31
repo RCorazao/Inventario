@@ -49,25 +49,8 @@ const MovementList: React.FC = () => {
 
   const handleExport = async () => {
     try {
-      const blob = await dispatch(exportMovements(filters)).unwrap();
-
-      // Create download link
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-
-      // Generate filename with current date
-      const now = new Date();
-      const dateStr = now.toISOString().split('T')[0];
-      link.download = `movimientos_${dateStr}.xlsx`;
-
-      // Trigger download
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      await dispatch(exportMovements(filters)).unwrap();
     } catch (error) {
-      // Error is handled by Redux
       console.error('Error exporting movements:', error);
     }
   };

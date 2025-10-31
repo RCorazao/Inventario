@@ -51,7 +51,22 @@ export const exportMovements = createAsyncThunk(
   'movements/export',
   async (filters: MovementFilters | undefined, { rejectWithValue }) => {
     try {
-      return await movementsAPI.exportToExcel(filters);
+      const blob = await movementsAPI.exportToExcel(filters);
+      
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0];
+      link.download = `movimientos_${dateStr}.xlsx`;
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      return { success: true, message: 'Archivo exportado correctamente' };
     } catch (error) {
       return rejectWithValue(error);
     }
