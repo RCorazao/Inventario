@@ -19,4 +19,6 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('products', ProductController::class);
     Route::apiResource('movements', MovementController::class)->only(['index', 'store']);
+
+    Route::get('/movements/export', [MovementController::class, 'export']);
 });
