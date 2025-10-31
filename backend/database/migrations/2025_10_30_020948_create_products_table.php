@@ -14,12 +14,13 @@ return new class extends Migration
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->string('nombre');
-            $table->string('sku')->unique();
+            $table->string('sku');
             $table->bigInteger('stock_actual')->default(0);
             $table->unsignedBigInteger('usuario_id');
             $table->timestamps();
 
             $table->foreign('usuario_id')->references('id')->on('users')->onDelete('cascade');
+            $table->unique(['sku', 'usuario_id']);
             $table->index(['usuario_id']);
         });
     }

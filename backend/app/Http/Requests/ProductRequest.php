@@ -21,17 +21,19 @@ class ProductRequest extends FormRequest
      */
     public function rules(): array
     {
+        $userId = auth()->id();
+        
         if ($this->isMethod('post')) {
             return [
                 'nombre' => 'required|string|max:255',
-                'sku' => 'required|string|max:50|unique:products,sku',
+                'sku' => "required|string|max:50|unique:products,sku,NULL,id,usuario_id,{$userId}",
             ];
         }
 
         if ($this->isMethod('put') || $this->isMethod('patch')) {
             return [
                 'nombre' => 'sometimes|required|string|max:255',
-                'sku' => 'sometimes|required|string|max:50|unique:products,sku,' . $this->route('product'),
+                'sku' => "sometimes|required|string|max:50|unique:products,sku,{$this->route('product')},id,usuario_id,{$userId}",
             ];
         }
 
