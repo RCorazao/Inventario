@@ -103,7 +103,7 @@ const productsSlice = createSlice({
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(createProduct.fulfilled, (state, action) => {
+      .addCase(createProduct.fulfilled, (state) => {
         state.isLoading = false;
         // state.products.push(action.payload);
         state.error = null;
@@ -132,9 +132,9 @@ const productsSlice = createSlice({
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(deleteProduct.fulfilled, (state, action) => {
+      .addCase(deleteProduct.fulfilled, (state) => {
         state.isLoading = false;
-        state.products = state.products.filter(p => p.id !== action.payload);
+        // state.products = state.products.filter(p => p.id !== action.payload);
         state.error = null;
       })
       .addCase(deleteProduct.rejected, (state, action) => {

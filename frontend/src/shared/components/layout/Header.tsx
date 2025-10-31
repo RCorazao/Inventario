@@ -11,11 +11,11 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="bg-white px-8 py-4 rounded-xl shadow-sm mb-8 flex justify-between items-center">
+    <header className="bg-white px-8 py-4 rounded-xl shadow-sm mb-8 flex flex-col lg:flex-row justify-between items-center">
       <h1 className="text-2xl font-bold text-gray-800">
         Sistema de Inventario
       </h1>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col lg:flex-row items-center gap-4">
         <span className="text-gray-600 font-medium">
           Bienvenido, {user?.name}
         </span>

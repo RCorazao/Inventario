@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../shared/hooks/redux';
 import { fetchProducts, deleteProduct, clearError } from '../store/productsSlice';
 import Modal from '../../../shared/components/ui/Modal';
+import ConfirmModal from '../../../shared/components/ui/ConfirmModal';
 import Pagination from '../../../shared/components/ui/Pagination';
 import ProductForm from './ProductForm';
 import ErrorDisplay from '../../../shared/components/ui/ErrorDisplay';
@@ -14,6 +15,9 @@ const ProductList: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<Product | undefined>();
     const [currentPage, setCurrentPage] = useState(1);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     useEffect(() => {
         dispatch(fetchProducts(currentPage));
@@ -29,14 +33,30 @@ const ProductList: React.FC = () => {
         setIsModalOpen(true);
     };
 
-    const handleDelete = async (id: number) => {
-        if (window.confirm('¿Estás seguro de que quieres eliminar este producto?')) {
-            try {
-                await dispatch(deleteProduct(id)).unwrap();
-            } catch (error) {
-                // Error is handled by Redux
-            }
+    const handleDelete = (product: Product) => {
+        setProductToDelete(product);
+        setIsDeleteModalOpen(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!productToDelete) return;
+        
+        setIsDeleting(true);
+        try {
+            await dispatch(deleteProduct(productToDelete.id)).unwrap();
+            setIsDeleteModalOpen(false);
+            setProductToDelete(null);
+        } catch (error) {
+            // Error is handled by Redux
+        } finally {
+            setIsDeleting(false);
         }
+    };
+
+    const handleCancelDelete = () => {
+        setIsDeleteModalOpen(false);
+        setProductToDelete(null);
+        setIsDeleting(false);
     };
 
     const handleModalClose = () => {
@@ -121,7 +141,7 @@ const ProductList: React.FC = () => {
                                                     Editar
                                                 </button>
                                                 <button
-                                                    onClick={() => handleDelete(product.id)}
+                                                    onClick={() => handleDelete(product)}
                                                     className="text-red-600 hover:text-red-800 font-medium cursor-pointer"
                                                 >
                                                     Eliminar
@@ -155,6 +175,17 @@ const ProductList: React.FC = () => {
                     onSuccess={handleFormSuccess}
                 />
             </Modal>
+
+            <ConfirmModal
+                isOpen={isDeleteModalOpen}
+                onClose={handleCancelDelete}
+                onConfirm={handleConfirmDelete}
+                title="Eliminar Producto"
+                message={`¿Estás seguro de que quieres eliminar el producto "${productToDelete?.nombre}"? Esta acción no se puede deshacer.`}
+                confirmText="Eliminar"
+                cancelText="Cancelar"
+                isLoading={isDeleting}
+            />
         </>
     );
 };
