@@ -1,9 +1,19 @@
 import { ApiError } from '../services/api';
 import type { ValidationErrors } from '../types/api';
 
+interface SerializedError {
+  message: string;
+  errors?: any;
+  statusCode?: number;
+}
+
 export const getErrorMessage = (error: unknown): string => {
   if (error instanceof ApiError) {
     return error.message;
+  }
+  
+  if (error && typeof error === 'object' && 'message' in error) {
+    return (error as SerializedError).message;
   }
   
   if (error instanceof Error) {
@@ -17,6 +27,14 @@ export const getValidationErrors = (error: unknown): ValidationErrors | null => 
   if (error instanceof ApiError && error.errors) {
     if (typeof error.errors === 'object' && !Array.isArray(error.errors)) {
       return error.errors as ValidationErrors;
+    }
+  }
+  
+  // Handle serialized error from Redux
+  if (error && typeof error === 'object' && 'errors' in error) {
+    const serializedError = error as SerializedError;
+    if (serializedError.errors && typeof serializedError.errors === 'object' && !Array.isArray(serializedError.errors)) {
+      return serializedError.errors as ValidationErrors;
     }
   }
   

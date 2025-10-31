@@ -22,14 +22,24 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors }
   } = useForm<LoginFormData>();
 
   useFormErrors(error, setError);
 
   const onSubmit = (data: LoginFormData) => {
+    // Clear both Redux errors and form errors
     dispatch(clearError());
+    clearErrors();
     dispatch(loginUser(data));
+  };
+
+  const handleInputFocus = () => {
+    // Clear errors when user starts typing again
+    if (error) {
+      dispatch(clearError());
+    }
   };
 
   return (
@@ -50,6 +60,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
               id="email"
               type="email"
               placeholder="tu@email.com"
+              onFocus={handleInputFocus}
               className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.email
                 ? 'border-red-500 focus:border-red-500'
                 : 'border-gray-300 focus:border-indigo-500'
@@ -75,6 +86,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
               id="password"
               type="password"
               placeholder="••••••••"
+              onFocus={handleInputFocus}
               className={`w-full px-3 py-2 border-2 rounded-lg text-base transition-colors focus:outline-none ${errors.password
                 ? 'border-red-500 focus:border-red-500'
                 : 'border-gray-300 focus:border-indigo-500'

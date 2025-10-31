@@ -7,11 +7,17 @@ interface User {
   name: string;
 }
 
+interface SerializedError {
+  message: string;
+  errors?: any;
+  statusCode?: number;
+}
+
 interface AuthState {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  error: unknown;
+  error: SerializedError | null;
   isAuthenticated: boolean;
 }
 
@@ -52,8 +58,14 @@ export const loginUser = createAsyncThunk(
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
       return data;
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      // Convert ApiError to serializable format
+      const serializedError = {
+        message: error.message || 'Login failed',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -66,8 +78,14 @@ export const registerUser = createAsyncThunk(
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
       return data;
-    } catch (error) {
-      return rejectWithValue(error);
+    } catch (error: any) {
+      // Convert ApiError to serializable format
+      const serializedError = {
+        message: error.message || 'Registration failed',
+        errors: error.errors,
+        statusCode: error.statusCode,
+      };
+      return rejectWithValue(serializedError);
     }
   }
 );
@@ -103,7 +121,7 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
         state.isAuthenticated = false;
       })
       .addCase(registerUser.pending, (state) => {
@@ -119,7 +137,7 @@ const authSlice = createSlice({
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload as SerializedError;
         state.isAuthenticated = false;
       });
   },
