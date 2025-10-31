@@ -27,8 +27,17 @@ interface RegisterCredentials {
   password_confirmation: string;
 }
 
+const getStoredUser = (): User | null => {
+  try {
+    const storedUser = localStorage.getItem('user');
+    return storedUser ? JSON.parse(storedUser) : null;
+  } catch {
+    return null;
+  }
+};
+
 const initialState: AuthState = {
-  user: null,
+  user: getStoredUser(),
   token: localStorage.getItem('token'),
   isLoading: false,
   error: null,
@@ -41,6 +50,7 @@ export const loginUser = createAsyncThunk(
     try {
       const data = await authAPI.login(credentials);
       localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
       return data;
     } catch (error) {
       return rejectWithValue(error);
@@ -54,6 +64,7 @@ export const registerUser = createAsyncThunk(
     try {
       const data = await authAPI.register(credentials);
       localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
       return data;
     } catch (error) {
       return rejectWithValue(error);
@@ -71,6 +82,7 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.error = null;
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
     },
     clearError: (state) => {
       state.error = null;
